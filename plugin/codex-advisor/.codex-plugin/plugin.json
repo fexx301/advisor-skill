@@ -1,0 +1,27 @@
+{
+  "name": "codex-advisor",
+  "version": "0.3.0",
+  "description": "Consult an independent advisor at crucial technical decisions with configurable model and reasoning effort.",
+  "author": {
+    "name": "Femi",
+    "url": "https://github.com/fexx301"
+  },
+  "homepage": "https://github.com/fexx301/codex-advisor-skill",
+  "repository": "https://github.com/fexx301/codex-advisor-skill",
+  "license": "MIT",
+  "keywords": ["codex", "advisor", "subagents", "technical-review"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Advisor",
+    "shortDescription": "Review decisions with a configurable advisor.",
+    "longDescription": "Codex Advisor consults one independent custom agent at crucial technical decisions. Select the advisor model and reasoning effort per invocation. The plugin packages the skill only; install the separate advisor.toml configuration for the complete capability.",
+    "developerName": "Femi",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "Use $advisor to review this crucial decision.",
+      "Use $advisor model=gpt-5.6-terra -- review this architecture.",
+      "Use $advisor effort=high -- review this security decision."
+    ]
+  }
+}

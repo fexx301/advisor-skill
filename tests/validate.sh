@@ -6,12 +6,19 @@ skill="$repo_dir/.agents/skills/advisor/SKILL.md"
 agent="$repo_dir/.codex/agents/advisor.toml"
 metadata="$repo_dir/.agents/skills/advisor/agents/openai.yaml"
 readme="$repo_dir/README.md"
+plugin="$repo_dir/plugin/codex-advisor"
+plugin_skill="$plugin/skills/advisor/SKILL.md"
+plugin_metadata="$plugin/skills/advisor/agents/openai.yaml"
+manifest="$plugin/.codex-plugin/plugin.json"
 
 test -f "$skill"
 test -f "$agent"
 test -f "$metadata"
 test -f "$readme"
 test -f "$repo_dir/LICENSE"
+test -f "$plugin_skill"
+test -f "$plugin_metadata"
+test -f "$manifest"
 
 head -n 1 "$skill" | grep -qx -- '---'
 sed -n '2,4p' "$skill" | grep -q '^name: advisor$'
@@ -32,8 +39,39 @@ grep -q 'every applicable advisor configuration' "$skill"
 grep -q 'model=gpt-5.6-terra --' "$readme"
 grep -q 'model_reasoning_effort' "$readme"
 grep -q 'allow_implicit_invocation: true' "$metadata"
+cmp -s "$skill" "$plugin_skill"
+cmp -s "$metadata" "$plugin_metadata"
 
-if grep -R -Eiq '(/Users/|/var/|api[_-]?key|gho_|@gmail[.]com|password[[:space:]]*=)' "$repo_dir/.agents" "$repo_dir/.codex" "$readme"; then
+python3 - "$manifest" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as fh:
+    manifest = json.load(fh)
+
+assert set(manifest) == {
+    "name", "version", "description", "author", "homepage", "repository",
+    "license", "keywords", "skills", "interface",
+}
+assert manifest["name"] == "codex-advisor"
+assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", manifest["version"])
+assert manifest["version"] == "0.3.0"
+assert manifest["description"]
+assert manifest["author"]["name"] == manifest["interface"]["developerName"]
+assert manifest["author"]["url"].startswith("https://")
+assert manifest["homepage"].startswith("https://")
+assert manifest["repository"].startswith("https://")
+assert manifest["skills"] == "./skills/"
+assert manifest["license"] == "MIT"
+assert manifest["interface"]["displayName"] == "Codex Advisor"
+prompts = manifest["interface"]["defaultPrompt"]
+assert isinstance(prompts, list) and 0 < len(prompts) <= 3
+assert all(isinstance(prompt, str) and 0 < len(prompt) <= 128 for prompt in prompts)
+print("plugin manifest validation passed")
+PY
+
+if grep -R -Eiq '(/Users/|/var/|api[_-]?key|gho_|@gmail[.]com|password[[:space:]]*=)' "$repo_dir/.agents" "$repo_dir/.codex" "$repo_dir/plugin" "$readme"; then
   echo "possible private data found" >&2
   exit 1
 fi

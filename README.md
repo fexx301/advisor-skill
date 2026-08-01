@@ -3,6 +3,9 @@
 A Codex CLI skill that lets a primary model consult an independent advisor at
 crucial technical decisions, with explicit model and reasoning-effort controls.
 
+This repository provides both the complete manual-installation layout and a
+skills-only plugin package.
+
 The advisor evaluates:
 
 - What is being done correctly
@@ -45,7 +48,7 @@ mkdir -p ~/.agents/skills/advisor/agents
 cp .agents/skills/advisor/agents/openai.yaml \
   ~/.agents/skills/advisor/agents/openai.yaml
 
-cp .codex/agents/advisor.toml \
+cp -i .codex/agents/advisor.toml \
   ~/.codex/agents/advisor.toml
 ```
 
@@ -75,6 +78,32 @@ a model selector, that model is selected and Codex resolves effort
 independently. With only an effort selector, the default advisor model is used.
 
 The skill may also activate automatically at crucial decision points.
+
+## Plugin distribution
+
+The skills-only plugin is located at
+[`plugin/codex-advisor`](plugin/codex-advisor). It packages the advisor skill
+for plugin discovery and installation in Codex-compatible plugin surfaces.
+
+Plugin skills use a namespaced identity: `codex-advisor:advisor`. Use the
+plugin-qualified name shown by `/skills` when invoking the plugin version.
+
+The plugin does not install project-scoped custom-agent configuration. For the
+complete advisor capability, install the separate agent definition as well:
+
+```bash
+mkdir -p ~/.codex/agents
+cp -i .codex/agents/advisor.toml ~/.codex/agents/advisor.toml
+```
+
+If an older `advisor.toml` contains `model = ...` or
+`model_reasoning_effort = ...`, remove those pins so invocation selectors can
+take effect. Do not assume that installing the plugin alone creates the
+`advisor` custom agent.
+
+Choose either the manual distribution or the plugin distribution for normal
+use. Installing both can expose duplicate or namespaced copies of the same
+skill; keep both only when intentionally testing the two installation paths.
 
 ## Security
 
