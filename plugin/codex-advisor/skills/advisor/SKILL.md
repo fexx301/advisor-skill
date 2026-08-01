@@ -72,6 +72,14 @@ the selected model’s own default. If only `effort` is selected, use the defaul
 advisor model (`gpt-5.6-sol`) with the requested effort; if that model is
 unavailable, stop and ask for an explicit available model.
 
+The actual `spawn_agent` call must include a non-empty `model` field. The
+no-selector default is therefore an explicit `model="gpt-5.6-sol"` and
+`reasoning_effort="max"` call, not an instruction to let Codex inherit the
+parent model. If an installed PreToolUse guard blocks an advisor spawn for a
+missing model, resolve the invocation again and retry with the explicit model;
+never retry the unchanged call. The guard permits a missing effort only for a
+model-only invocation.
+
 Before spawning, inspect every applicable advisor configuration: the project
 `.codex/agents/advisor.toml` and the personal or `CODEX_HOME` agent file. If an
 applicable file defines `model` or `model_reasoning_effort`, report the pin and
@@ -117,7 +125,8 @@ user invokes the skill manually.
 2. Pause before making or applying the crucial decision.
 3. Spawn exactly one custom agent named `advisor`, passing the resolved
    `model` and/or `reasoning_effort` fields from the matrix above, after applying
-   the selected review mode.
+   the selected review mode. The model field is mandatory in the actual tool
+   call.
 4. Give it:
    - The user’s objective
    - Relevant requirements and constraints

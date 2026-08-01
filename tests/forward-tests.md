@@ -77,6 +77,24 @@ selectors are invalid. If the primary model cannot be determined, diverse mode
 must also stop before spawning. These are specification cases unless a runtime
 integration test is available.
 
+## Spawn guard tests
+
+The bundled `PreToolUse` guard must deny an `advisor` spawn when the actual
+tool input omits `model`, contains an empty model, or contains `model=default`.
+It must allow:
+
+- an advisor spawn with an explicit model and no effort (model-only mode);
+- an advisor spawn with explicit model and effort; and
+- unrelated subagent types, even when they omit model.
+
+It must also deny an advisor spawn when the applicable project or personal
+`advisor.toml` contains `model` or `model_reasoning_effort` pins. Run the
+automated cases with:
+
+```bash
+python3 tests/test_hook.py
+```
+
 ## Compatibility test
 
 Add a temporary `model = ...` or `model_reasoning_effort = ...` line to an

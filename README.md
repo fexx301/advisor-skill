@@ -25,6 +25,18 @@ The primary agent publishes the evaluation, applies the advice, and continues.
 The default policy requests `gpt-5.6-sol` with `max` effort. If those values
 are unavailable, select compatible values explicitly at invocation.
 
+## Model inheritance guard
+
+The repository and plugin include a `PreToolUse` guard for advisor spawns. It
+blocks an `advisor` call that omits its resolved `model`, which prevents Codex
+from silently inheriting the primary session model. It also blocks stale
+`model` or `model_reasoning_effort` pins in an applicable `advisor.toml`.
+
+The guard intentionally allows `reasoning_effort` to be omitted when the user
+selected only a model; that lets Codex resolve that model's normal effort. It
+does not rewrite missing values because it cannot safely distinguish a default
+review from a deliberate `mode=diverse` request.
+
 ## Project installation
 
 Copy both hidden folders into the root of your project:
@@ -34,12 +46,13 @@ cp -R .agents /path/to/your/project/
 cp -R .codex /path/to/your/project/
 ```
 
-Then open Codex from that project directory.
+Then open Codex from that project directory. Review and trust the new hook with
+`/hooks` when Codex asks.
 
 ## Personal installation
 
 ```bash
-mkdir -p ~/.agents/skills/advisor ~/.codex/agents
+mkdir -p ~/.agents/skills/advisor ~/.codex/agents ~/.codex/hooks
 
 cp .agents/skills/advisor/SKILL.md \
   ~/.agents/skills/advisor/SKILL.md
@@ -50,7 +63,20 @@ cp .agents/skills/advisor/agents/openai.yaml \
 
 cp -i .codex/agents/advisor.toml \
   ~/.codex/agents/advisor.toml
+
+cp .codex/hooks/advisor-guard.py ~/.codex/hooks/advisor-guard.py
 ```
+
+Install the personal hook configuration only if `~/.codex/hooks.json` does not
+already exist:
+
+```bash
+cp config/personal-hooks.json ~/.codex/hooks.json
+```
+
+If it already exists, merge the `PreToolUse` entry from
+`config/personal-hooks.json` instead of replacing your existing hooks. Review
+and trust the hook with `/hooks`.
 
 Remove any older `model = ...` or `model_reasoning_effort = ...` lines from
 the installed `advisor.toml`; those lines take precedence over invocation
@@ -113,6 +139,9 @@ If an older `advisor.toml` contains `model = ...` or
 take effect. Do not assume that installing the plugin alone creates the
 `advisor` custom agent.
 
+The plugin does bundle the model-inheritance guard. Plugin hooks still require
+review and trust through `/hooks`.
+
 Choose either the manual distribution or the plugin distribution for normal
 use. Installing both can expose duplicate or namespaced copies of the same
 skill; keep both only when intentionally testing the two installation paths.
@@ -123,6 +152,10 @@ The custom agent requests a read-only sandbox and instructs the advisor not to
 modify files. Effective permissions are controlled by the parent runtime and
 managed policy, so read-only is a requested default rather than a guaranteed
 boundary.
+
+The guard is an enforcement aid, not a complete security boundary. Hooks can be
+disabled or unavailable on older Codex releases, and model availability is still
+validated by Codex when the spawn runs.
 
 ## Compatibility
 

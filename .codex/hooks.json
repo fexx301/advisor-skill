@@ -1,0 +1,17 @@
+{
+  "description": "Prevent advisor spawns from inheriting the parent model.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Agent|spawn_agent|multi_agent_v1__spawn_agent)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/advisor-guard.py\"",
+            "statusMessage": "Checking advisor model selection"
+          }
+        ]
+      }
+    ]
+  }
+}

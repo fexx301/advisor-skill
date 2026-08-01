@@ -10,6 +10,11 @@ plugin="$repo_dir/plugin/codex-advisor"
 plugin_skill="$plugin/skills/advisor/SKILL.md"
 plugin_metadata="$plugin/skills/advisor/agents/openai.yaml"
 manifest="$plugin/.codex-plugin/plugin.json"
+hook="$repo_dir/.codex/hooks/advisor-guard.py"
+hooks_config="$repo_dir/.codex/hooks.json"
+personal_hooks="$repo_dir/config/personal-hooks.json"
+plugin_hook="$plugin/hooks/advisor-guard.py"
+plugin_hooks_config="$plugin/hooks/hooks.json"
 
 test -f "$skill"
 test -f "$agent"
@@ -19,6 +24,12 @@ test -f "$repo_dir/LICENSE"
 test -f "$plugin_skill"
 test -f "$plugin_metadata"
 test -f "$manifest"
+test -f "$hook"
+test -f "$hooks_config"
+test -f "$personal_hooks"
+test -f "$plugin_hook"
+test -f "$plugin_hooks_config"
+test -f "$repo_dir/tests/test_hook.py"
 
 head -n 1 "$skill" | grep -qx -- '---'
 sed -n '2,4p' "$skill" | grep -q '^name: advisor$'
@@ -43,8 +54,13 @@ grep -q 'every applicable advisor configuration' "$skill"
 grep -q 'model=gpt-5.6-terra --' "$readme"
 grep -q 'model_reasoning_effort' "$readme"
 grep -q 'allow_implicit_invocation: true' "$metadata"
+grep -q 'PreToolUse' "$readme"
+grep -q 'model-inheritance guard' "$readme"
 cmp -s "$skill" "$plugin_skill"
 cmp -s "$metadata" "$plugin_metadata"
+cmp -s "$hook" "$plugin_hook"
+
+python3 "$repo_dir/tests/test_hook.py"
 
 python3 - "$manifest" <<'PY'
 import json
@@ -56,17 +72,18 @@ with open(sys.argv[1], encoding="utf-8") as fh:
 
 assert set(manifest) == {
     "name", "version", "description", "author", "homepage", "repository",
-    "license", "keywords", "skills", "interface",
+    "license", "keywords", "skills", "hooks", "interface",
 }
 assert manifest["name"] == "codex-advisor"
 assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", manifest["version"])
-assert manifest["version"] == "0.4.0"
+assert manifest["version"] == "0.5.0"
 assert manifest["description"]
 assert manifest["author"]["name"] == manifest["interface"]["developerName"]
 assert manifest["author"]["url"].startswith("https://")
 assert manifest["homepage"].startswith("https://")
 assert manifest["repository"].startswith("https://")
 assert manifest["skills"] == "./skills/"
+assert manifest["hooks"] == "./hooks/hooks.json"
 assert manifest["license"] == "MIT"
 assert manifest["interface"]["displayName"] == "Codex Advisor"
 prompts = manifest["interface"]["defaultPrompt"]
