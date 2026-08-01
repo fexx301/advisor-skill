@@ -62,6 +62,8 @@ Open Codex CLI and enter `/skills`. Select `advisor`, or invoke it directly:
 
 ```text
 $advisor Review the current decision.
+$advisor mode=review -- Review this architecture.
+$advisor mode=diverse model=gpt-5.6-terra effort=high -- Review this security decision.
 $advisor model=gpt-5.6-terra -- Review this architecture.
 $advisor effort=high -- Review this security decision.
 $advisor model=gpt-5.6-sol effort=max -- Review this release plan.
@@ -72,6 +74,16 @@ exact model and effort values exposed by the current Codex session. Each
 selector may appear once. Empty values, unknown selector keys, duplicate
 selectors, and missing `--` fail closed; the advisor is not silently replaced
 with a different configuration.
+
+`review` is the default mode. It allows the advisor to use the same model and
+effort as the primary, but emits a warning whenever the advisor model matches
+the primary model. The result is a fresh critical pass, not model-diverse
+validation; the output also states whether effort matches.
+
+`diverse` mode requires an explicit advisor model different from the primary
+model. It stops if that difference cannot be verified and never silently picks
+another model. Use it for security reviews, irreversible changes, major
+architecture decisions, or repeated failures.
 
 With no selectors, the skill requests `gpt-5.6-sol` at `max` effort. With only
 a model selector, that model is selected and Codex resolves effort

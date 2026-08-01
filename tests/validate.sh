@@ -32,6 +32,10 @@ fi
 grep -q '^sandbox_mode = "read-only"$' "$agent"
 grep -q 'model=<exact-model-id>' "$skill"
 grep -q 'effort=<exact-effort-id>' "$skill"
+grep -q 'mode=review' "$skill"
+grep -q 'mode=diverse' "$skill"
+grep -q 'same-capability' "$skill"
+grep -q 'mode=diverse' "$readme"
 grep -q 'No selectors' "$skill"
 grep -q 'Both selectors' "$skill"
 grep -q 'missing delimiter' "$skill"
@@ -56,7 +60,7 @@ assert set(manifest) == {
 }
 assert manifest["name"] == "codex-advisor"
 assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", manifest["version"])
-assert manifest["version"] == "0.3.0"
+assert manifest["version"] == "0.4.0"
 assert manifest["description"]
 assert manifest["author"]["name"] == manifest["interface"]["developerName"]
 assert manifest["author"]["url"].startswith("https://")

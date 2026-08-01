@@ -1,7 +1,7 @@
 interface:
   display_name: "Codex Advisor"
   short_description: "Review crucial decisions with a configurable advisor"
-  default_prompt: "Use $advisor to review this crucial decision, then publish the evaluation and apply the advice."
+  default_prompt: "Use the Codex Advisor skill to review this crucial decision, then publish the evaluation and apply the advice."
 
 policy:
   allow_implicit_invocation: true

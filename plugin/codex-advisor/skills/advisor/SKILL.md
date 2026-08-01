@@ -1,6 +1,6 @@
 ---
 name: advisor
-description: Consult an independent senior advisor at crucial technical decisions, with optional per-invocation model and reasoning-effort selection. Use when the user invokes $advisor or when work involves architecture, APIs, security, sensitive data, destructive changes, major infrastructure choices, substantial uncertainty, repeated debugging failure, or final validation of a major implementation.
+description: Consult an independent senior advisor at crucial technical decisions, with per-invocation review or diverse mode plus model and reasoning-effort selection. Use when the user invokes $advisor or when work involves architecture, APIs, security, sensitive data, destructive changes, major infrastructure choices, substantial uncertainty, repeated debugging failure, or final validation of a major implementation.
 ---
 
 # Advisor
@@ -13,6 +13,8 @@ Support these forms:
 
 ```text
 $advisor Review this migration.
+$advisor mode=review -- Review this architecture.
+$advisor mode=diverse model=gpt-5.6-terra effort=high -- Review this security decision.
 $advisor model=gpt-5.6-terra -- Review this architecture.
 $advisor effort=high -- Review this security decision.
 $advisor model=gpt-5.6-sol effort=max -- Review this release plan.
@@ -24,6 +26,10 @@ each selector at most once, case-sensitively. Reject empty values, unknown
 selector keys, duplicate selectors, and a missing delimiter. Treat everything
 after `--` as request text:
 
+- `mode=review` selects a fresh critical pass and allows the advisor to use the
+  same model and effort as the primary.
+- `mode=diverse` requires an explicitly selected advisor model different from
+  the primary model.
 - `model=<exact-model-id>` maps to the custom-agent spawn `model` field.
 - `effort=<exact-effort-id>` maps to the spawn `reasoning_effort` field.
 
@@ -41,6 +47,18 @@ not pass empty strings, `default`, or inferred substitute values:
 | `model=...` only | Selected model | Omit; Codex resolves it independently |
 | `effort=...` only | `gpt-5.6-sol` | Selected effort |
 | Both selectors | Selected model | Selected effort |
+
+If `mode` is omitted, use `mode=review`. In review mode, compare the resolved
+advisor model and effort with the primary session when those values are
+exposed. If the models match, publish a warning that this is a same-capability
+independent review, not model-diverse validation, and state separately whether
+the effort also matches.
+
+In `mode=diverse`, require an explicit `model` selector. Compare it with the
+primary session's model when exposed; if it matches, stop before spawning and
+explain that diverse mode requires a different model. If the primary model
+cannot be determined, stop rather than claiming diversity. Do not silently
+choose another model. A different effort alone does not satisfy diverse mode.
 
 For an invocation with no selectors, preserve the default advisor policy by
 spawning with `model="gpt-5.6-sol"` and `reasoning_effort="max"`. If that
@@ -63,7 +81,8 @@ overriding the requested selectors.
 If a selector is malformed, duplicated, unavailable, incompatible with the
 selected model, or blocked by an older pinned `advisor.toml`, do not spawn or
 retry with a fallback. State that consultation did not occur and explain the
-correction. In particular, a project or personal agent file containing
+correction. In particular, `mode=diverse` without a different verified model
+must stop before spawning. A project or personal agent file containing
 `model` or `model_reasoning_effort` takes precedence over spawn-time values and
 must be updated to this unpinned configuration.
 
@@ -97,7 +116,8 @@ user invokes the skill manually.
 1. Parse and validate any leading invocation selectors before doing the work.
 2. Pause before making or applying the crucial decision.
 3. Spawn exactly one custom agent named `advisor`, passing the resolved
-   `model` and/or `reasoning_effort` fields from the matrix above.
+   `model` and/or `reasoning_effort` fields from the matrix above, after applying
+   the selected review mode.
 4. Give it:
    - The user’s objective
    - Relevant requirements and constraints
@@ -115,6 +135,8 @@ user invokes the skill manually.
 6. Wait for the advisor’s private response.
 7. Publish a concise, faithful evaluation to the user containing:
    - Advisor verdict
+   - Resolved mode and model/effort when known
+   - Same-capability warning when review mode matches the primary
    - What was done right
    - What was done wrong or remains unverified
    - Recommended corrections
